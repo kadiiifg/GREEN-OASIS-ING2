@@ -1,0 +1,189 @@
+// =============================================================================
+//  Green Oasis — SIRIUS 2 — Pipeline CI/CD
+//
+//  Staging (automatique) : Jenkins vérifie GitHub toutes les heures. S'il y a un
+//  nouveau commit sur la branche principale : build + tests (front et back),
+//  puis déploiement sur go-stag-back (API) et go-stag-proxy (front).
+//
+//  Production (manuelle) : "Build with Parameters", cocher DEPLOY_PROD et
+//  indiquer un tag Git (ex. v1.0.0). Le code de ce tag est construit, testé,
+//  puis déployé sur go-prod-back et go-prod-proxy.
+// =============================================================================
+
+pipeline {
+    agent any
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    // "Cron horaire, seulement s'il y a un changement" : pollSCM ne lance
+    // un build que si un nouveau commit est apparu sur GitHub.
+    triggers {
+        pollSCM('H * * * *')
+    }
+
+    parameters {
+        booleanParam(name: 'DEPLOY_PROD', defaultValue: false,
+                description: 'Cocher pour une mise en production (manuelle).')
+        string(name: 'VERSION_TAG', defaultValue: '',
+                description: 'Tag Git à mettre en production (ex. v1.0.0). Obligatoire si DEPLOY_PROD est coché.')
+    }
+
+    environment {
+        // JDK 25 installé sur la machine Jenkins (voir le guide, étape 2).
+        JAVA_HOME     = '/usr/lib/jvm/java-25-openjdk-amd64'
+        // Branche principale du dépôt (mettre 'master' si c'est son nom).
+        DEPLOY_BRANCH = 'main'
+        // ID de la clé SSH de déploiement enregistrée dans Jenkins.
+        SSH_CRED_ID   = 'go-deploy-ssh'
+
+        STAG_BACK  = '172.31.249.138'   // go-stag-back
+        STAG_PROXY = '172.31.252.113'   // go-stag-proxy
+        PROD_BACK  = '172.31.253.84'    // go-prod-back
+        PROD_PROXY = '172.31.249.43'    // go-prod-proxy
+    }
+
+    stages {
+
+        stage('Checkout du tag (production)') {
+            when { expression { params.DEPLOY_PROD } }
+            steps {
+                sh '''
+                    if [ -z "$VERSION_TAG" ]; then
+                        echo "ERREUR : VERSION_TAG est obligatoire pour une mise en production."
+                        exit 1
+                    fi
+                    git fetch --tags --force
+                    git checkout --detach "refs/tags/$VERSION_TAG"
+                    echo "Version à livrer : $VERSION_TAG ($(git rev-parse --short HEAD))"
+                '''
+            }
+        }
+
+        stage('Backend : build et tests') {
+            steps {
+                dir('backend') {
+                    sh 'java -version && mvn -v'
+                    sh 'mvn -B clean verify'
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('Frontend : build et tests') {
+            steps {
+                dir('frontend') {
+                    sh 'node -v && npm -v'
+                    sh 'npm ci'
+                    sh 'npm run lint'
+                    sh 'npm test'
+                    sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Déploiement staging') {
+            when {
+                allOf {
+                    expression { !params.DEPLOY_PROD }
+                    expression { isDeployBranch() }
+                }
+            }
+            steps {
+                deployTo(env.STAG_BACK, env.STAG_PROXY)
+            }
+        }
+
+        stage('Vérification staging') {
+            when {
+                allOf {
+                    expression { !params.DEPLOY_PROD }
+                    expression { isDeployBranch() }
+                }
+            }
+            steps {
+                smokeTest(env.STAG_PROXY)
+            }
+        }
+
+        stage('Déploiement production') {
+            when { expression { params.DEPLOY_PROD } }
+            steps {
+                deployTo(env.PROD_BACK, env.PROD_PROXY)
+                smokeTest(env.PROD_PROXY)
+            }
+        }
+    }
+
+    post {
+        success { echo 'Pipeline terminée avec succès.' }
+        failure { echo 'Échec de la pipeline : consulter les logs de l\'étape en rouge.' }
+    }
+}
+
+// -----------------------------------------------------------------------------
+//  Fonctions utilitaires
+// -----------------------------------------------------------------------------
+
+// Vrai si le build porte sur la branche principale
+// (BRANCH_NAME en Multibranch, GIT_BRANCH = "origin/main" en job Pipeline simple).
+boolean isDeployBranch() {
+    def branch = env.BRANCH_NAME ?: env.GIT_BRANCH ?: ''
+    return branch == env.DEPLOY_BRANCH || branch == "origin/${env.DEPLOY_BRANCH}"
+}
+
+// Copie le jar sur la VM back et redémarre le service,
+// puis copie le front compilé sur la VM proxy (servi par Nginx).
+void deployTo(String backHost, String proxyHost) {
+    withCredentials([sshUserPrivateKey(credentialsId: env.SSH_CRED_ID,
+                                       keyFileVariable: 'SSH_KEY',
+                                       usernameVariable: 'SSH_USER')]) {
+        withEnv(["BACK_HOST=${backHost}", "PROXY_HOST=${proxyHost}"]) {
+            // Guillemets simples : les secrets ne passent pas par Groovy.
+            sh '''
+                set -eu
+                SSH_OPTS="-i $SSH_KEY -o BatchMode=yes -o StrictHostKeyChecking=yes"
+
+                echo "--- Backend -> $BACK_HOST"
+                scp $SSH_OPTS backend/target/green-oasis-backend.jar \
+                    "$SSH_USER@$BACK_HOST:/opt/greenoasis/app.jar.new"
+                ssh $SSH_OPTS "$SSH_USER@$BACK_HOST" \
+                    'mv /opt/greenoasis/app.jar.new /opt/greenoasis/app.jar && sudo /usr/bin/systemctl restart greenoasis-backend'
+
+                echo "--- Frontend -> $PROXY_HOST"
+                tar -C frontend/dist -czf front.tgz .
+                scp $SSH_OPTS front.tgz "$SSH_USER@$PROXY_HOST:/tmp/greenoasis-front.tgz"
+                ssh $SSH_OPTS "$SSH_USER@$PROXY_HOST" \
+                    'find /var/www/greenoasis -mindepth 1 -delete && tar -xzf /tmp/greenoasis-front.tgz -C /var/www/greenoasis && rm -f /tmp/greenoasis-front.tgz'
+                rm -f front.tgz
+            '''
+        }
+    }
+}
+
+// Appelle /api/health à travers le reverse proxy (chaîne complète
+// Nginx -> Spring Boot -> PostgreSQL) jusqu'à 2 minutes.
+void smokeTest(String proxyHost) {
+    withEnv(["PROXY_HOST=${proxyHost}"]) {
+        sh '''
+            for i in $(seq 1 24); do
+                if curl -fsS "http://$PROXY_HOST/api/health" | tee health.json | grep -q '"database":"UP"'; then
+                    echo ""
+                    echo "OK : front, API et base de données répondent."
+                    exit 0
+                fi
+                echo "Tentative $i/24 : l'application n'est pas encore prête, nouvel essai dans 5 s..."
+                sleep 5
+            done
+            echo "ERREUR : http://$PROXY_HOST/api/health ne répond pas correctement."
+            exit 1
+        '''
+    }
+}

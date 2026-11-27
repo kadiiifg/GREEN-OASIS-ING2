@@ -1,0 +1,27 @@
+# Service systemd du backend — go-stag-back et go-prod-back.
+# À copier dans /etc/systemd/system/greenoasis-backend.service (voir le guide, étape 5).
+
+[Unit]
+Description=Green Oasis - API Spring Boot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=greenoasis
+Group=greenoasis
+WorkingDirectory=/opt/greenoasis
+# Identifiants de la base et environnement (staging/prod), hors du dépôt Git.
+EnvironmentFile=/etc/greenoasis/backend.env
+ExecStart=/usr/lib/jvm/java-25-openjdk-amd64/bin/java -Xms256m -Xmx512m -jar /opt/greenoasis/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+
+# Durcissement : le service ne peut ni modifier le système ni lire /home.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
