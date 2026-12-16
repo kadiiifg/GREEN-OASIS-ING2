@@ -1,0 +1,25 @@
+[Unit]
+Description=Green Oasis — backend (staging)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=greenoasis
+WorkingDirectory=/opt/green-oasis/current
+EnvironmentFile=-/opt/green-oasis/release.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=10.10.10.2
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/green-oasis
+
+[Install]
+WantedBy=multi-user.target
