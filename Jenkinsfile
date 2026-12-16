@@ -79,7 +79,7 @@ pipeline {
           sh '''
             set -eu
             ssh -o StrictHostKeyChecking=accept-new "$STAGING_USER@$STAGING_HOST" \
-              "curl -fsS --retry 5 --retry-delay 2 http://127.0.0.1:3000/api/health"
+              "curl -fsS --retry 5 --retry-delay 2 http://10.10.10.2:3000/api/health"
           '''
         }
       }
