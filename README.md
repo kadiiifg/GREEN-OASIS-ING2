@@ -16,6 +16,8 @@ Application de suivi des espaces verts urbains : recensement des parcs et square
 
 Le prototype sert des données en mémoire. La base sur `go-db` sera branchée dans une release ultérieure.
 
+> **Stack cible.** Ce prototype est remplacé progressivement par `apps/api` (Spring Boot 4, Java 25, PostgreSQL 17, Flyway) et `apps/web` (React 19, TypeScript, Vite). Voir l'ADR-001 dans [`docs/adr.md`](docs/adr.md).
+
 ## Structure du dépôt
 
 ```
@@ -84,3 +86,50 @@ Chaque release est déposée dans `/opt/green-oasis/releases/<build>`, le lien `
 
 - [`docs/infrastructure.md`](docs/infrastructure.md) — hyperviseur, machines virtuelles, segmentation VLAN, diagramme réseau
 - [`docs/adressage.md`](docs/adressage.md) — plan d'adressage et configurations netplan
+- [`docs/lexique.md`](docs/lexique.md) — vocabulaire métier et règles de gestion RG1 à RG8
+- [`docs/adr.md`](docs/adr.md) — décisions d'architecture
+- [`docs/diagrams/`](docs/diagrams/) — entités, architecture, séquences (Mermaid)
+
+## Développement avec des agents IA
+
+Les consignes communes aux développeurs et aux agents sont dans
+[`AGENTS.md`](AGENTS.md), complétées par [`apps/api/AGENTS.md`](apps/api/AGENTS.md)
+et [`apps/web/AGENTS.md`](apps/web/AGENTS.md). Pour Claude Code, chaque
+`CLAUDE.md` importe l'`AGENTS.md` voisin.
+
+L'outillage est le plugin `sirius-dev`, dans la marketplace interne
+[`plugins/`](plugins/), déclarée dans [`.claude/settings.json`](.claude/settings.json) :
+
+| Type | Nom | Rôle |
+|---|---|---|
+| Sous-agent | `planificateur` | Lit la story et `docs/`, rend le scope et les vérifications. Lecture seule. |
+| Sous-agent | `developpeur` | Écrit le code et les tests du plan, sur la feature branch. |
+| Sous-agent | `relecteur` | Relit le diff : règles métier testées, lexique, sécurité. Lecture seule. |
+| Sous-agent | `pipeline-jenkins` | Tient le `Jenkinsfile` à jour. |
+| Skill | `nouvelle-fonctionnalite` | Enchaîne planificateur → developpeur ⇄ relecteur, jusqu'à une relecture propre. |
+| Skill | `ecrire-migration` | Écrit une migration Flyway versionnée. |
+| Skill | `rediger-adr` | Consigne une décision dans `docs/adr.md`. |
+| Skill | `maj-openapi` | Régénère `openapi.json` et le client du frontend. |
+| Skill | `coherence-glossaire` | Contrôle le nommage par rapport au lexique. |
+
+### Installation, une fois par clone
+
+1. Ouvrir Claude Code à la racine du dépôt et accepter la confiance du dossier :
+   sans elle, la marketplace déclarée dans `.claude/settings.json` est ignorée.
+2. Installer le plugin :
+   ```bash
+   claude plugin install sirius-dev@sirius --scope project
+   ```
+3. Vérifier : `claude plugin list` doit montrer `sirius-dev@sirius` activé.
+
+Si la marketplace `sirius` est introuvable à l'étape 2, la déclarer pour son
+seul poste, sans toucher au fichier commité, puis reprendre l'étape 2 :
+
+```bash
+claude plugin marketplace add ./plugins --scope local
+```
+
+Ne pas utiliser `--scope project` pour cette commande : elle réécrit
+`.claude/settings.json` avec un chemin absolu propre à sa machine.
+
+Pour vérifier le plugin après une modification : `claude plugin validate ./plugins`.

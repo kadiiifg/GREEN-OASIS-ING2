@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "sirius-dev@sirius": true
+  },
+  "extraKnownMarketplaces": {
+    "sirius": {
+      "source": {
+        "source": "directory",
+        "path": "./plugins"
+      }
+    }
+  }
+}

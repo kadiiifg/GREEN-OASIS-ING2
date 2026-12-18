@@ -1,0 +1,14 @@
+{
+  "name": "sirius",
+  "description": "Marketplace interne de Green Oasis : l'outillage des agents IA du projet, versionné avec le code.",
+  "owner": {
+    "name": "Équipe Green Oasis — SIRIUS 2"
+  },
+  "plugins": [
+    {
+      "name": "sirius-dev",
+      "source": "./sirius-dev",
+      "description": "Sous-agents et skills de développement de Green Oasis : de la user story à la pull request."
+    }
+  ]
+}
