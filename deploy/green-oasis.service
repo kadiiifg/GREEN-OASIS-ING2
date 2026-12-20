@@ -8,10 +8,12 @@ Type=simple
 User=greenoasis
 WorkingDirectory=/opt/green-oasis/current
 EnvironmentFile=-/opt/green-oasis/release.env
-Environment=NODE_ENV=production
-Environment=PORT=3000
-Environment=HOST=10.10.10.2
-ExecStart=/usr/bin/node src/server.js
+# Lues directement par Spring Boot : server.port et server.address.
+Environment=SERVER_PORT=3000
+Environment=SERVER_ADDRESS=10.10.10.2
+ExecStart=/usr/bin/java -jar green-oasis-api.jar
+# La JVM sort avec 143 sur un arrêt normal (SIGTERM).
+SuccessExitStatus=143
 Restart=on-failure
 RestartSec=3
 

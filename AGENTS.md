@@ -57,16 +57,16 @@ CLAUDE.md            importe AGENTS.md pour Claude Code
 .claude/settings.json  déclare la marketplace interne et active le plugin
 plugins/             marketplace interne
   sirius-dev/        sous-agents et skills du projet
-apps/api/            backend Spring Boot (cible)
+apps/api/            backend Spring Boot
 apps/web/            frontend React TypeScript (cible)
-backend/, frontend/  prototype Node/React JS, en cours de remplacement (ADR-001)
+frontend/            prototype React JS, en cours de remplacement (ADR-001)
 deploy/              scripts et configuration de déploiement
 docs/                lexique, ADR, infrastructure, diagrammes
 Jenkinsfile          la pipeline CI/CD
 ```
 
-Le prototype `backend/` et `frontend/` ne reçoit plus de fonctionnalités : tout
-nouveau code va dans `apps/`.
+Le prototype `frontend/` ne reçoit plus de fonctionnalités : tout nouveau code va
+dans `apps/`.
 
 ## Commandes
 

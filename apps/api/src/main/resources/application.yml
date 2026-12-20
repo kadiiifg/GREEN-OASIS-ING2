@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: green-oasis-api
+  web:
+    resources:
+      # Build du frontend, déposé à côté du jar au déploiement.
+      static-locations: "file:./public/"
+
+springdoc:
+  # Sortie stable, pour que le diff d'openapi.json ne montre que les vrais changements.
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
+  default-produces-media-type: application/json
+  # Les codes d'erreur se déclarent route par route, pas sur toute l'API.
+  override-with-generic-response: false
+
+greenoasis:
+  # Numéro de build Jenkins, écrit par deploy/remote-deploy.sh.
+  release: ${RELEASE:dev}

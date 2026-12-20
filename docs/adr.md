@@ -45,6 +45,9 @@ resterait cassée pendant la migration.
 consignes des agents (`apps/api/AGENTS.md`, `apps/web/AGENTS.md`) décrivent la
 cible, et aucun agent n'ajoute de fonctionnalité au prototype.
 
+**Avancement.** 2026-12-20 : `backend/` est remplacé par `apps/api`, à routes et
+format JSON identiques, et supprimé. `frontend/` reste à remplacer.
+
 ## ADR-002 — Backend rangé par fonctionnalité, puis par couche
 
 - **Date :** 2026-12-18

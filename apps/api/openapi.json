@@ -1,0 +1,166 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "API Green Oasis",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "description" : "Generated server url",
+    "url" : "http://localhost"
+  } ],
+  "paths" : {
+    "/api/health" : {
+      "get" : {
+        "operationId" : "lireSante",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SanteDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vérifier que l'API répond, et quelle release tourne",
+        "tags" : [ "sante-controller" ]
+      }
+    },
+    "/api/spaces" : {
+      "get" : {
+        "operationId" : "lister",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListeEspacesVertsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lister les espaces verts et leurs totaux",
+        "tags" : [ "espace-vert-controller" ]
+      }
+    },
+    "/api/spaces/{id}" : {
+      "get" : {
+        "operationId" : "trouver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EspaceVertDto"
+                }
+              }
+            },
+            "description" : "Espace vert trouvé"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErreurDto"
+                }
+              }
+            },
+            "description" : "Espace vert introuvable"
+          }
+        },
+        "summary" : "Lire un espace vert",
+        "tags" : [ "espace-vert-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ErreurDto" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EspaceVertDto" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "trees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ListeEspacesVertsDto" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EspaceVertDto"
+            }
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/TotauxDto"
+          }
+        }
+      },
+      "SanteDto" : {
+        "type" : "object",
+        "properties" : {
+          "release" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TotauxDto" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      }
+    }
+  }
+}

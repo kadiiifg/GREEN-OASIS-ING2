@@ -17,6 +17,14 @@ par `apps/web`.
 | Tests | JUnit 5 |
 | Contrat | OpenAPI généré par springdoc, `openapi.json` versionné |
 
+### Ce qui est en place
+
+Le socle Spring Boot, le contrat OpenAPI et les routes reprises du prototype Node
+(`/api/health`, `/api/spaces`), sur des données en mémoire. Pas encore en place :
+JPA, Flyway, PostgreSQL et Spring Security, décrits plus bas comme la cible. Ils
+arrivent avec la première entité métier. Le package `espacevert` est provisoire :
+il disparaît avec le prototype du frontend.
+
 ## Commandes
 
 | Action | Commande |

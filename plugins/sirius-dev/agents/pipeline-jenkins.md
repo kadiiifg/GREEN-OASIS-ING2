@@ -48,7 +48,7 @@ La pipeline est un livrable évalué. À chaque modification :
   Jenkins, référencés par leur identifiant.
 - Un échec de test arrête la pipeline. Le déploiement ne s'exécute jamais après
   des tests rouges, et les migrations jamais après un build rouge.
-- Pendant la transition (ADR-001), le prototype `backend/` et `frontend/` reste
+- Pendant la transition (ADR-001), le prototype `frontend/` reste
   déployé. Le passage du déploiement vers `apps/` se fait dans une pull request
   dédiée, expliquée étape par étape.
 
