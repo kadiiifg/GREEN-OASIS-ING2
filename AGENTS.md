@@ -2,7 +2,7 @@
 
 Ces consignes valent pour tout le monorepo, pour les développeurs comme pour les
 agents IA. Les consignes propres au backend et au frontend sont dans
-[`apps/api/AGENTS.md`](apps/api/AGENTS.md) et [`apps/web/AGENTS.md`](apps/web/AGENTS.md).
+[`backend/AGENTS.md`](backend/AGENTS.md) et [`frontend/AGENTS.md`](frontend/AGENTS.md).
 
 ## Contexte
 
@@ -57,27 +57,26 @@ CLAUDE.md            importe AGENTS.md pour Claude Code
 .claude/settings.json  déclare la marketplace interne et active le plugin
 plugins/             marketplace interne
   sirius-dev/        sous-agents et skills du projet
-apps/api/            backend Spring Boot
-apps/web/            frontend React TypeScript (cible)
-frontend/            prototype React JS, en cours de remplacement (ADR-001)
+backend/             backend Spring Boot
+frontend/            frontend React (prototype JS, cible TypeScript)
 deploy/              scripts et configuration de déploiement
 docs/                lexique, ADR, infrastructure, diagrammes
 Jenkinsfile          la pipeline CI/CD
 ```
 
-Le prototype `frontend/` ne reçoit plus de fonctionnalités : tout nouveau code va
-dans `apps/`.
+Le code JavaScript actuel de `frontend/` est le prototype : il ne reçoit plus de
+fonctionnalités avant son passage à React TypeScript (ADR-001, ADR-007).
 
 ## Commandes
 
 | Action | Commande |
 |---|---|
-| Tests et build du backend | `cd apps/api && ./mvnw verify` (sous Windows : `mvnw.cmd verify`) |
-| Lancer le backend | `cd apps/api && ./mvnw spring-boot:run` |
-| Tests du frontend | `cd apps/web && npm test` |
-| Lint du frontend | `cd apps/web && npm run lint` |
-| Lancer le frontend | `cd apps/web && npm run dev` |
-| Base locale | PostgreSQL 17 dans Docker, voir `apps/api/AGENTS.md` |
+| Tests et build du backend | `cd backend && ./mvnw verify` (sous Windows : `mvnw.cmd verify`) |
+| Lancer le backend | `cd backend && ./mvnw spring-boot:run` |
+| Tests du frontend | `cd frontend && npm test` |
+| Lint du frontend | `cd frontend && npm run lint` |
+| Lancer le frontend | `cd frontend && npm run dev` |
+| Base locale | PostgreSQL 17 dans Docker, voir `backend/AGENTS.md` |
 
 Une tâche n'est pas terminée tant que les tests et le lint de la partie touchée
 ne sont pas au vert.

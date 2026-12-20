@@ -1,10 +1,13 @@
-# apps/web — consignes du frontend
+# frontend — consignes du frontend
 
-Complète l'[`AGENTS.md`](../../AGENTS.md) racine, qui s'applique aussi ici.
+> Le code présent est encore le prototype en JavaScript. Ce qui suit décrit la
+> cible React TypeScript (ADR-001, ADR-007).
+
+Complète l'[`AGENTS.md`](../AGENTS.md) racine, qui s'applique aussi ici.
 
 ## Contexte
 
-Application monopage de Green Oasis. Elle ne parle qu'à l'API de `apps/api`,
+Application monopage de Green Oasis. Elle ne parle qu'à l'API de `backend`,
 par `/api`. Elle n'appelle jamais directement un service externe comme
 Open-Meteo : c'est le backend qui le fait (ADR-006).
 

@@ -7,8 +7,8 @@ Trait plein : appel. Pointillés : réponse.
 ```mermaid
 sequenceDiagram
     actor J as Jardinier
-    participant W as apps/web
-    participant A as apps/api · /api/login
+    participant W as frontend
+    participant A as backend · /api/login
     participant DB as PostgreSQL
 
     J->>W: email, mot de passe
@@ -28,7 +28,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor J as Jardinier
-    participant W as apps/web
+    participant W as frontend
     participant C as ParcelleController
     participant S as ParcelleService
     participant R as ParcelleRules

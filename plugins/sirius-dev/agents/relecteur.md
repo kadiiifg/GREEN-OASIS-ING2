@@ -17,7 +17,7 @@ lancement des tests) ; jamais de commande qui écrit, commite ou pousse.
   pour ce qui n'est pas encore commité.
 - `docs/lexique.md` : conformité fonctionnelle.
 - `docs/infrastructure.md` : conformité technique.
-- `AGENTS.md` racine et ceux de `apps/api` et `apps/web` : conventions.
+- `AGENTS.md` racine et ceux de `backend` et `frontend` : conventions.
 - `docs/diagrams/` et `docs/adr.md` : cohérence avec le modèle et les décisions.
 - Le plan du planificateur, s'il t'est transmis.
 

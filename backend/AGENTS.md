@@ -1,11 +1,11 @@
-# apps/api — consignes du backend
+# backend — consignes du backend
 
-Complète l'[`AGENTS.md`](../../AGENTS.md) racine, qui s'applique aussi ici.
+Complète l'[`AGENTS.md`](../AGENTS.md) racine, qui s'applique aussi ici.
 
 ## Contexte
 
 API REST de Green Oasis. Elle n'expose que du JSON : tout l'affichage est fait
-par `apps/web`.
+par `frontend`.
 
 | Élément | Choix |
 |---|---|

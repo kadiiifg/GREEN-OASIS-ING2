@@ -12,8 +12,8 @@ du relecteur à traiter.
 
 ## Avant d'écrire
 
-1. Lis `AGENTS.md` à la racine et celui de la partie touchée (`apps/api` ou
-   `apps/web`).
+1. Lis `AGENTS.md` à la racine et celui de la partie touchée (`backend` ou
+   `frontend`).
 2. Lis `docs/lexique.md` : tes noms en viennent.
 3. Ouvre deux ou trois fichiers voisins de ceux que tu vas toucher. Ton code doit
    être indiscernable de l'existant : même nommage, même gestion d'erreurs, même

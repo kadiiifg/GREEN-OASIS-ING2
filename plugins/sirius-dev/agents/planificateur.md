@@ -18,9 +18,9 @@ on ne planifie pas une story sans critères.
 
 ## Ce que tu lis, dans cet ordre
 
-1. `AGENTS.md` à la racine, puis `apps/api/AGENTS.md` et `apps/web/AGENTS.md`.
+1. `AGENTS.md` à la racine, puis `backend/AGENTS.md` et `frontend/AGENTS.md`.
 2. Tout `docs/` : `lexique.md`, `adr.md`, `infrastructure.md`, `diagrams/`.
-3. Le code existant de la fonctionnalité la plus proche dans `apps/`, pour que
+3. Le code existant de la fonctionnalité la plus proche dans `backend/` ou `frontend/`, pour que
    le plan suive la même structure.
 
 ## Ce que tu rends

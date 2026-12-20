@@ -16,14 +16,14 @@ Application de suivi des espaces verts urbains : recensement des parcs et square
 
 Le prototype sert des données en mémoire. La base sur `go-db` sera branchée dans une release ultérieure.
 
-> **Stack cible.** Le backend est passé à Spring Boot (`apps/api`). Restent à venir PostgreSQL 17 avec Flyway, l'authentification JWT, et le remplacement de `frontend/` par `apps/web` (React 19, TypeScript, Vite). Voir l'ADR-001 dans [`docs/adr.md`](docs/adr.md).
+> **Stack cible.** Le backend est passé à Spring Boot (`backend`). Restent à venir PostgreSQL 17 avec Flyway, l'authentification JWT, et le passage de `frontend/` à React 19, TypeScript et Vite. Voir l'ADR-001 dans [`docs/adr.md`](docs/adr.md).
 
 ## Structure du dépôt
 
 ```
 .
 ├── Jenkinsfile              pipeline build + deploy staging
-├── apps/api/                API Spring Boot
+├── backend/                 API Spring Boot
 │   ├── src/main/java/       code, par fonctionnalité puis par couche
 │   ├── src/test/java/       tests JUnit
 │   └── openapi.json         contrat de l'API, régénéré à chaque build
@@ -43,7 +43,7 @@ Le prototype sert des données en mémoire. La base sur `go-db` sera branchée d
 Deux terminaux :
 
 ```bash
-cd apps/api && ./mvnw spring-boot:run  # http://localhost:8080
+cd backend && ./mvnw spring-boot:run  # http://localhost:8080
 cd frontend && npm ci && npm run dev   # http://localhost:5173
 ```
 
@@ -54,7 +54,7 @@ Vite redirige `/api` vers le backend en développement. En production, le backen
 Tests :
 
 ```bash
-cd apps/api && ./mvnw verify
+cd backend && ./mvnw verify
 ```
 
 ## Chaîne de déploiement
@@ -95,8 +95,8 @@ Chaque release est déposée dans `/opt/green-oasis/releases/<build>`, le lien `
 ## Développement avec des agents IA
 
 Les consignes communes aux développeurs et aux agents sont dans
-[`AGENTS.md`](AGENTS.md), complétées par [`apps/api/AGENTS.md`](apps/api/AGENTS.md)
-et [`apps/web/AGENTS.md`](apps/web/AGENTS.md). Pour Claude Code, chaque
+[`AGENTS.md`](AGENTS.md), complétées par [`backend/AGENTS.md`](backend/AGENTS.md)
+et [`frontend/AGENTS.md`](frontend/AGENTS.md). Pour Claude Code, chaque
 `CLAUDE.md` importe l'`AGENTS.md` voisin.
 
 L'outillage est le plugin `sirius-dev`, dans la marketplace interne

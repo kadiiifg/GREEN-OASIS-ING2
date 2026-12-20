@@ -24,7 +24,7 @@ pipeline {
 
     stage('Backend — build et tests') {
       steps {
-        dir('apps/api') {
+        dir('backend') {
           // Compile, lance les tests JUnit, puis produit target/green-oasis-api.jar.
           // Un test rouge arrête la pipeline ici, avant tout déploiement.
           // Le wrapper mvnw télécharge Maven : l'agent n'a besoin que d'un JDK 25.
@@ -48,7 +48,7 @@ pipeline {
           set -eu
           rm -rf build
           mkdir -p build/public
-          cp apps/api/target/green-oasis-api.jar build/
+          cp backend/target/green-oasis-api.jar build/
           cp -r deploy build/
           cp -r frontend/dist/. build/public/
           tar -czf "$ARTIFACT" -C build .

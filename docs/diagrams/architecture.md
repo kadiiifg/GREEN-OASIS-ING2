@@ -4,9 +4,9 @@
 
 ```mermaid
 flowchart TB
-    WEB["apps/web<br/>React 19 · TypeScript"]
+    WEB["frontend<br/>React 19 · TypeScript"]
 
-    subgraph API["apps/api — Spring Boot 4"]
+    subgraph API["backend — Spring Boot 4"]
         direction TB
         C["controller<br/>reçoit, valide, renvoie des DTO"]
         S["service<br/>transaction, orchestration"]
@@ -33,7 +33,7 @@ pas un repository, un repository n'appelle pas un service.
 ## Rangement du code backend
 
 ```
-apps/api/src/main/java/…/greenoasis/
+backend/src/main/java/…/greenoasis/
   jardin/        controller/ service/ rules/ repository/ model/
   parcelle/      …                                   Scope 1
   plante/        …                                   Scope 1
@@ -42,13 +42,13 @@ apps/api/src/main/java/…/greenoasis/
   meteo/         client Open-Meteo                    Scope 2
   rentabilite/   …                                   Scope 3
   securite/      login, JWT, configuration Spring Security
-apps/api/src/main/resources/db/migration/   V<n>__<sujet>.sql
+backend/src/main/resources/db/migration/   V<n>__<sujet>.sql
 ```
 
 ## Rangement du code frontend
 
 ```
-apps/web/src/
+frontend/src/
   pages/        les écrans
   components/   les briques d'interface
   hooks/        données et cache (TanStack Query)

@@ -28,8 +28,8 @@ La pipeline est un livrable évalué. À chaque modification :
 
 1. Déclenchement par un cron horaire, seulement s'il y a eu un changement
    (`pollSCM`).
-2. Build et tests du front (`apps/web` : `npm ci`, lint, tests, build) et du back
-   (`apps/api` : `./mvnw verify`).
+2. Build et tests du front (`frontend` : `npm ci`, lint, tests, build) et du back
+   (`backend` : `./mvnw verify`).
 3. Migrations Flyway sur la base de staging, avec `migration_user`.
 4. Déploiement sur `go-stag-back` et `go-stag-proxy`, puis smoke test.
 
@@ -49,7 +49,7 @@ La pipeline est un livrable évalué. À chaque modification :
 - Un échec de test arrête la pipeline. Le déploiement ne s'exécute jamais après
   des tests rouges, et les migrations jamais après un build rouge.
 - Pendant la transition (ADR-001), le prototype `frontend/` reste
-  déployé. Le passage du déploiement vers `apps/` se fait dans une pull request
+  déployé. Le passage du déploiement vers le frontend TypeScript se fait dans une pull request
   dédiée, expliquée étape par étape.
 
 Avant de proposer une modification, lis le `Jenkinsfile` existant en entier et

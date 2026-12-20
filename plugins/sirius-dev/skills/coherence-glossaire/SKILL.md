@@ -12,7 +12,7 @@ description: Contrôle que les noms employés dans le code respectent le lexique
 ## Instructions
 
 Contrôle le nommage dans le code concerné par les modifications ci-dessus. Si
-le diff est vide, contrôle l'ensemble du code de `apps/`.
+le diff est vide, contrôle l'ensemble du code de `backend/` et `frontend/`.
 
 **La référence est `docs/lexique.md`.** Lis-le avant de commencer : tout terme
 métier du code doit y figurer, avec la même orthographe.

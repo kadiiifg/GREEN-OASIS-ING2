@@ -153,3 +153,21 @@ un message en français. L'erreur est journalisée, jamais avalée.
 
 **Conséquences.** Une seule intégration à tester et à simuler (bouchon) dans les
 tests. Si une clé d'API devient nécessaire, elle reste côté serveur.
+
+## ADR-007 — `backend/` et `frontend/` à la racine
+
+- **Date :** 2026-12-20
+- **Statut :** Acceptée
+
+**Contexte.** Le projet est évalué : le backend et le frontend doivent se
+repérer dès la racine du dépôt.
+
+**Décision.** `apps/api` devient `backend/`, `apps/web` devient `frontend/`, et
+`apps/` disparaît. Cette décision remplace l'arborescence prévue par l'ADR-001,
+dont la stack reste inchangée.
+
+**Alternatives écartées.** Garder `apps/` : les deux parties sont moins visibles.
+Renommer `apps/` en `backend/` : le frontend se retrouverait dans le backend.
+
+**Conséquences.** Le frontend TypeScript remplacera le prototype JavaScript dans
+`frontend/` même, sans cohabitation entre les deux.
