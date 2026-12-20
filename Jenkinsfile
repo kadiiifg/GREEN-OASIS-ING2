@@ -22,13 +22,13 @@ pipeline {
       }
     }
 
-    stage('Backend — install et tests') {
+    stage('Backend — build et tests') {
       steps {
         dir('backend') {
-          // Le backend n'a pas de dépendance de développement :
-          // ce node_modules est celui qui partira dans l'archive.
-          sh 'npm ci --omit=dev'
-          sh 'npm test'
+          // Compile, lance les tests JUnit, puis produit target/green-oasis-api.jar.
+          // Un test rouge arrête la pipeline ici, avant tout déploiement.
+          // Le wrapper mvnw télécharge Maven : l'agent n'a besoin que d'un JDK 25.
+          sh './mvnw -B verify'
         }
       }
     }
@@ -48,9 +48,7 @@ pipeline {
           set -eu
           rm -rf build
           mkdir -p build/public
-          cp backend/package.json backend/package-lock.json build/
-          cp -r backend/src build/
-          cp -r backend/node_modules build/
+          cp backend/target/green-oasis-api.jar build/
           cp -r deploy build/
           cp -r frontend/dist/. build/public/
           tar -czf "$ARTIFACT" -C build .
@@ -76,10 +74,12 @@ pipeline {
     stage('Smoke test') {
       steps {
         sshagent(credentials: [env.SSH_CRED]) {
+          // Le service est « actif » avant que Spring Boot n'écoute : on réessaie
+          // aussi quand la connexion est refusée, pendant 60 secondes au plus.
           sh '''
             set -eu
             ssh -o StrictHostKeyChecking=accept-new "$STAGING_USER@$STAGING_HOST" \
-              "curl -fsS --retry 5 --retry-delay 2 http://10.10.10.2:3000/api/health"
+              "curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://10.10.10.2:3000/api/health"
           '''
         }
       }
